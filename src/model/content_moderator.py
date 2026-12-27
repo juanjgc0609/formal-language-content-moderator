@@ -1,6 +1,10 @@
 from pyformlang.finite_automaton import DeterministicFiniteAutomaton, State, Symbol
 import src.util.words as w
 
+# Spam words are common on their own ("here", "now", "time"),
+# so text alone counts as spam only when at least this many distinct spam words appear.
+SPAM_TEXT_MIN_MATCHES = 2
+
 
 def build_hate_speech_dfa():
     """Build DFA to detect hate speech words"""
@@ -108,7 +112,8 @@ def classify_post(words, tokenized_data):
     
     has_hate, hate_sequences = check_words_against_dfa(words, hate_dfa)
     has_offensive, offensive_sequences = check_words_against_dfa(words, offensive_dfa)
-    has_spam_text, spam_sequences = check_words_against_dfa(words, spam_dfa)
+    _, spam_sequences = check_words_against_dfa(words, spam_dfa)
+    has_spam_text = len(spam_sequences) >= SPAM_TEXT_MIN_MATCHES
     
     has_spam_patterns = check_spam_patterns(tokenized_data)
     has_spam = has_spam_text or has_spam_patterns
@@ -126,7 +131,7 @@ def classify_post(words, tokenized_data):
             category = 'needs_review'
     
     if has_spam:
-        if spam_sequences:
+        if has_spam_text:
             violations.extend([f"spam: {seq}" for seq in spam_sequences])
         if has_spam_patterns:
             violations.append("spam: excessive_links_or_hashtags")

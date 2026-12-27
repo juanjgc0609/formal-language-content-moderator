@@ -709,3 +709,23 @@ def test_classify_post_returns_list_violations():
     category, violations = classify_post(words, tokenized_data)
     
     assert isinstance(violations, list)
+
+def test_classify_post_single_common_spam_word_is_safe():
+    """A single everyday word from the spam list must not block a post"""
+    words = ["see", "you", "here", "tomorrow"]
+    tokenized_data = {'hashtags': [], 'urls': [], 'mentions': []}
+
+    category, violations = classify_post(words, tokenized_data)
+
+    assert category == 'safe'
+    assert violations == []
+
+
+def test_classify_post_two_spam_words_is_violation():
+    words = ["click", "here"]
+    tokenized_data = {'hashtags': [], 'urls': [], 'mentions': []}
+
+    category, violations = classify_post(words, tokenized_data)
+
+    assert category == 'violation'
+    assert any(v.startswith('spam:') for v in violations)

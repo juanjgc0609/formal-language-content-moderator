@@ -157,9 +157,9 @@
 │  ├─ has_offensive, offensive_words = check_words_against_dfa(│
 │  │     words, offensive_dfa)                                 │
 │  │  Result: (False, [])                                      │
-│  └─ has_spam_text, spam_words = check_words_against_dfa(     │
-│       words, spam_dfa)                                       │
-│     Result: (False, [])                                      │
+│  └─ _, spam_words = check_words_against_dfa(words, spam_dfa) │
+│     has_spam_text = len(spam_words) >= 2                     │
+│     Result: False (no spam words)                            │
 │                                                              │
 │  Step 3: Check spam patterns                                 │
 │  └─ has_spam_patterns = check_spam_patterns(tokenized_data)  │
