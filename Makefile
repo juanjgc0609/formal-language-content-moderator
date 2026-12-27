@@ -33,13 +33,13 @@ help:
 # Install production dependencies
 install:
 	@echo "Installing production dependencies..."
-	pip install -r requirements.txt
+	pip install -r src/requirements.txt
 	@echo "✓ Installation complete!"
 
 # Install all dependencies (including development tools)
 install-dev:
 	@echo "Installing all dependencies..."
-	pip install -r requirements.txt
+	pip install -r src/requirements.txt
 	@echo "✓ Installation complete!"
 
 # Run all tests with verbose output

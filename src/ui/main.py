@@ -1,14 +1,22 @@
-import streamlit as st
 import os
 import sys
-import src.controller.controller as c
 
-current_file = os.path.abspath(__file__)
-ui_dir = os.path.dirname(current_file)
-src_dir = os.path.dirname(ui_dir)
-project_root = os.path.dirname(src_dir)
+import streamlit as st
 
-sys.path.insert(0, src_dir)
+project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if project_root not in sys.path:
+    sys.path.insert(0, project_root)
+
+import src.controller.controller as c  # noqa: E402
+
+
+def show_preview(page_html, height=200):
+    """Render the escaped preview page; st.iframe replaces components.html in recent Streamlit."""
+    if hasattr(st, 'iframe'):
+        st.iframe(page_html, height=height)
+    else:
+        st.components.v1.html(page_html, height=height, scrolling=True)
+
 
 st.set_page_config(
     page_title="Social Media Content Moderator",
@@ -193,7 +201,7 @@ if analyze_button and post_text:
                         st.success("✅ Post structure is valid")
                         
                         st.markdown("**HTML Preview:**")
-                        st.components.v1.html(visualization['full_html_page'], height=200, scrolling=True)
+                        show_preview(visualization['full_html_page'])
                         
                         with st.expander("📚 Available Enhancements (10+ options)"):
                             for i, enhancement in enumerate(visualization['enhancements'], 1):
@@ -273,7 +281,7 @@ if analyze_button and post_text:
                             st.success("✅ Post structure is valid")
                             
                             st.markdown("**Preview:**")
-                            st.components.v1.html(data['full_html_page'], height=200, scrolling=True)
+                            show_preview(data['full_html_page'])
                             
                             with st.expander("Available Enhancements"):
                                 for enhancement in data['enhancements']:

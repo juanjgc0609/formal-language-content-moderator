@@ -32,9 +32,12 @@ This project implements a complete content moderation pipeline for social media 
 
 ### Installation
 
+Requires Python 3.10 or newer. Run every command from the repository root.
+
 ```bash
-# Install all dependencies
-make install-dev
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r src/requirements.txt   # or: make install
 ```
 
 ### Running the Application
@@ -112,7 +115,7 @@ You are stupid and idiot
 #### Moderation Categories
 - 🟢 **Safe**: No violations detected
 - 🟡 **Needs Review**: Contains offensive language
-- 🔴 **Violation**: Contains hate speech or spam
+- 🔴 **Violation**: Contains hate speech or spam (two or more distinct spam words, or too many hashtags or links)
 
 #### Transformation Results
 - Original vs transformed (censored) text
@@ -120,7 +123,7 @@ You are stupid and idiot
 - Suggested moderation actions
 
 #### Validation & Preview
-- HTML preview of formatted post
+- HTML preview of formatted post (all user text is HTML-escaped, so a post cannot inject markup)
 - Available enhancement options (bold, italic, underline, LaTeX formulas)
 
 ## Development
@@ -165,12 +168,12 @@ social-content-moderator/
 │   │   ├── content_moderator.py       # DFA-based content classification
 │   │   ├── post_transformation.py     # FST for content censoring
 │   │   ├── post_validator.py          # CFG for structure validation
-│   │   ├── post_grammar.tx            # TextX grammar definition
-│   │   └── words.py                   # Moderation word lists
+│   │   └── post_grammar.tx            # TextX grammar definition
 │   ├── controller/
 │   │   └── controller.py              # Orchestration and pipeline logic
 │   ├── util/
-│   │   └── helpers.py                 # Validation and utility functions
+│   │   ├── helpers.py                 # Validation and utility functions
+│   │   └── words.py                   # Moderation word lists
 │   ├── ui/
 │   │   └── main.py                    # Streamlit web interface
 │   └── requirements.txt               # Project dependencies
@@ -179,7 +182,8 @@ social-content-moderator/
 │   │   ├── preprocessing_test.py      # Preprocessing tests
 │   │   ├── content_moderator_test.py  # Moderation tests
 │   │   ├── post_transformation_test.py # Transformation tests
-│   │   └── post_validator_test.py     # Validation tests
+│   │   ├── post_validator_test.py     # Validation tests
+│   │   └── post_validator_security_test.py # HTML escaping of the preview
 │   ├── controller/
 │   │   └── controller_test.py         # Controller tests
 │   └── util/
