@@ -241,7 +241,7 @@ def transform_post(text):
         }
 
 
-def validate_and_visualize_post(text, grammar_path='src/model/post_grammar.tx', display_text=None):
+def validate_and_visualize_post(text, grammar_path=pv.DEFAULT_GRAMMAR_PATH, display_text=None):
     """
     Validate post structure using CFG and generate HTML preview
     
@@ -298,7 +298,7 @@ def validate_and_visualize_post(text, grammar_path='src/model/post_grammar.tx', 
         }
 
 
-def process_complete_pipeline(text, grammar_path='src/model/post_grammar.tx'):
+def process_complete_pipeline(text, grammar_path=pv.DEFAULT_GRAMMAR_PATH):
     """
     Execute complete pipeline: preprocess -> moderate -> transform -> validate -> visualize
     

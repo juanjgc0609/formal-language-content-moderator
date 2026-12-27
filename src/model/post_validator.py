@@ -1,5 +1,10 @@
-from textx import metamodel_from_file
+import html
+import os
 import re
+
+from textx import metamodel_from_file
+
+DEFAULT_GRAMMAR_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'post_grammar.tx')
 
 EMOTICON_MAP = {
     ':)': '😊', ':-)': '😊', ':(': '😢', ':-(': '😢',
@@ -15,13 +20,13 @@ UPSIDE_DOWN_CHARS = {
     'y': 'ʎ', 'z': 'z', ' ': ' '
 }
 
-def load_metamodel(grammar_path='src/model/post_grammar.tx'):
+def load_metamodel(grammar_path=DEFAULT_GRAMMAR_PATH):
     try:
         return metamodel_from_file(grammar_path)
     except Exception as e:
         raise Exception(f'Failed to load grammar: {str(e)}')
 
-def validate_post(text, grammar_path='src/model/post_grammar.tx'):
+def validate_post(text, grammar_path=DEFAULT_GRAMMAR_PATH):
     if not text or not text.strip():
         return False, 'Empty or invalid text'
     try:
@@ -59,22 +64,30 @@ def parse_latex_simple(latex):
     result = result.replace('\\pm', '±').replace('\\neq', '≠')
     return result
 
+def _replace_censored_words(text_content, word_replacements):
+    if not word_replacements:
+        return text_content
+    leading = text_content[:len(text_content) - len(text_content.lstrip())]
+    trailing = text_content[len(text_content.rstrip()):]
+    words = [word_replacements.get(word.lower(), word) for word in text_content.split()]
+    return leading + ' '.join(words) + trailing
+
+
+def _attr(part, name, default=''):
+    return getattr(part, name, default)
+
+
 def generate_html_from_model(model, original_text=None, display_text=None):
     """
-    Generate HTML from parsed model
-    
+    Generate HTML from a parsed post model.
+
+    Every piece of user text is HTML-escaped, so the preview cannot inject markup or scripts.
+
     Args:
         model: Parsed model from grammar
         original_text: Original text that was parsed
         display_text: Optional text to display instead (with profanity replaced)
     """
-    print("[v0] Starting HTML generation")
-    print(f"[v0] Original text: {original_text}")
-    print(f"[v0] Display text: {display_text}")
-    print(f"[v0] Model parts count: {len(model.parts)}")
-    
-    html_parts = []
-    
     word_replacements = {}
     if original_text and display_text and original_text != display_text:
         original_words = original_text.split()
@@ -83,104 +96,54 @@ def generate_html_from_model(model, original_text=None, display_text=None):
             for orig, disp in zip(original_words, display_words):
                 if orig != disp:
                     word_replacements[orig.lower()] = disp
-    
-    print(f"[v0] Word replacements: {word_replacements}")
-    
-    for i, part in enumerate(model.parts):
+
+    esc = html.escape
+    simple_tags = {
+        'Italic': ('<em>', '</em>'),
+        'Bold': ('<strong>', '</strong>'),
+        'Underlined': ('<u>', '</u>'),
+        'Strikethrough': ('<s>', '</s>'),
+        'Code': ('<code>', '</code>'),
+        'Highlight': ('<mark>', '</mark>'),
+        'Quote': ('<q>', '</q>'),
+        'Shadow': ('<span class="shadow">', '</span>'),
+        'Subscript': ('<sub>', '</sub>'),
+    }
+
+    html_parts = []
+    for part in model.parts:
         part_type = part.__class__.__name__
-        print(f"[v0] Part {i}: {part_type}")
 
         if part_type == 'Mention':
-            username = part.username if hasattr(part, 'username') else 'user'
-            html = f'<a href="#" class="mention">@{username}</a>'
-            print(f"[v0]   Generated mention HTML: {html}")
-            html_parts.append(html)
+            html_parts.append(f'<a href="#" class="mention">@{esc(_attr(part, "username", "user"))}</a>')
         elif part_type == 'Hashtag':
-            tag = part.tag if hasattr(part, 'tag') else 'tag'
-            html = f'<a href="#" class="hashtag">#{tag}</a>'
-            print(f"[v0]   Generated hashtag HTML: {html}")
-            html_parts.append(html)
+            html_parts.append(f'<a href="#" class="hashtag">#{esc(_attr(part, "tag", "tag"))}</a>')
         elif part_type == 'Link':
-            url = part.url if hasattr(part, 'url') else str(part)
-            html = f'<a href="{url}" target="_blank" class="link">{url}</a>'
-            print(f"[v0]   Generated link HTML: {html}")
-            html_parts.append(html)
+            url = _attr(part, 'url', str(part))
+            href = url if re.match(r'^https?://', url) else f'https://{url}'
+            html_parts.append(
+                f'<a href="{esc(href, quote=True)}" target="_blank" rel="noopener noreferrer" class="link">{esc(url)}</a>'
+            )
         elif part_type == 'Emoji':
-            html_parts.append(f'<span class="emoji">{part}</span>')
+            html_parts.append(f'<span class="emoji">{esc(str(part))}</span>')
         elif part_type == 'TextEmoticon':
-            emoticon = part.emoticon if hasattr(part, 'emoticon') else ':)'
-            emoji = EMOTICON_MAP.get(emoticon, emoticon)
-            html_parts.append(f'<span class="emoji">{emoji}</span>')
+            emoticon = _attr(part, 'emoticon', ':)')
+            html_parts.append(f'<span class="emoji">{esc(EMOTICON_MAP.get(emoticon, emoticon))}</span>')
         elif part_type == 'Text':
-            text_content = part.text if hasattr(part, 'text') else str(part)
-            print(f"[v0]   Text content before replacement: '{text_content}'")
-            
-            if word_replacements:
-                leading_space = len(text_content) - len(text_content.lstrip())
-                trailing_space = len(text_content) - len(text_content.rstrip())
-                
-                words = text_content.split()
-                replaced_words = []
-                for word in words:
-                    word_lower = word.lower()
-                    if word_lower in word_replacements:
-                        replaced_words.append(word_replacements[word_lower])
-                    else:
-                        replaced_words.append(word)
-                
-                text_content = ' '.join(replaced_words)
-                
-                if leading_space > 0:
-                    text_content = ' ' * leading_space + text_content
-                if trailing_space > 0:
-                    text_content = text_content + ' ' * trailing_space
-            
-            print(f"[v0]   Text content after replacement: '{text_content}'")
-            converted = convert_emoticons_to_emoji(text_content)
-            html_parts.append(f'<span>{converted}</span>')
-        elif part_type == 'Italic':
-            text = part.text if hasattr(part, 'text') else ''
-            html_parts.append(f'<em>{text}</em>')
-        elif part_type == 'Bold':
-            text = part.text if hasattr(part, 'text') else ''
-            html_parts.append(f'<strong>{text}</strong>')
-        elif part_type == 'Underlined':
-            text = part.text if hasattr(part, 'text') else ''
-            html_parts.append(f'<u>{text}</u>')
+            text_content = _replace_censored_words(_attr(part, 'text', str(part)), word_replacements)
+            html_parts.append(f'<span>{esc(convert_emoticons_to_emoji(text_content))}</span>')
+        elif part_type in simple_tags:
+            opening, closing = simple_tags[part_type]
+            html_parts.append(f'{opening}{esc(_attr(part, "text"))}{closing}')
         elif part_type == 'UpsideDown':
-            text = part.text if hasattr(part, 'text') else ''
-            upside = convert_upside_down(text)
-            html_parts.append(f'<span class="upside-down">{upside}</span>')
-        elif part_type == 'Strikethrough':
-            text = part.text if hasattr(part, 'text') else ''
-            html_parts.append(f'<s>{text}</s>')
-        elif part_type == 'Code':
-            text = part.text if hasattr(part, 'text') else ''
-            html_parts.append(f'<code>{text}</code>')
-        elif part_type == 'Highlight':
-            text = part.text if hasattr(part, 'text') else ''
-            html_parts.append(f'<mark>{text}</mark>')
-        elif part_type == 'Quote':
-            text = part.text if hasattr(part, 'text') else ''
-            html_parts.append(f'<q>{text}</q>')
+            html_parts.append(f'<span class="upside-down">{esc(convert_upside_down(_attr(part, "text")))}</span>')
         elif part_type == 'Uppercase':
-            text = part.text if hasattr(part, 'text') else ''
-            html_parts.append(f'<span class="uppercase">{text.upper()}</span>')
+            html_parts.append(f'<span class="uppercase">{esc(_attr(part, "text").upper())}</span>')
         elif part_type == 'Formula':
-            formula = part.formula if hasattr(part, 'formula') else ''
-            rendered = parse_latex_simple(formula)
-            html_parts.append(f'<span class="math">{rendered}</span>')
-        elif part_type == 'Shadow':
-            text = part.text if hasattr(part, 'text') else ''
-            html_parts.append(f'<span class="shadow">{text}</span>')
-        elif part_type == 'Subscript':
-            text = part.text if hasattr(part, 'text') else ''
-            html_parts.append(f'<sub>{text}</sub>')
-    
-    html_result = ' '.join(html_parts)
-    print(f"[v0] Final HTML: {html_result}")
-    
-    return html_result
+            html_parts.append(f'<span class="math">{esc(parse_latex_simple(_attr(part, "formula")))}</span>')
+
+    return ' '.join(html_parts)
+
 
 def generate_full_html(html_content):
     return f"""<!DOCTYPE html>
