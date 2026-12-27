@@ -1,0 +1,25 @@
+Post:  parts*=Part;
+
+Part: Link | Mention | Hashtag | Enhancement | TextEmoticon | Emoji | Text;
+
+Mention: '@' username=/\w+/;
+Hashtag: '#' tag=/\w+/;
+Link: url=/https?:\/\/[^\s]+/ | url=/www\.[a-zA-Z0-9\-\.]+\.[a-zA-Z]{2,}[^\s]*/;
+TextEmoticon: emoticon=/:[DPp\)\(]/;
+Emoji: /[\u263a-\U0001f645]/;
+Text: text=/[^@#*\-_~=`"\^\+\|\$\nw]+/ | text=/w(?!ww\.)[^@#*\-_~=`"\^\+\|\$\n]*/;
+
+Enhancement: Italic | Bold | Underlined | UpsideDown | Highlight  | Strikethrough | Code | Quote | Uppercase | Formula | Shadow | Subscript;
+
+Italic: '-' text=/[^-\n]+/ '-';
+Bold: '*' text=/[^*\n]+/ '*';
+Underlined: '_' text=/[^_\n]+/ '_';
+UpsideDown: '~' text=/[^~\n]+/ '~';
+Highlight: '=' text=/[^=\n]+/ '=';
+Strikethrough: '//' text=/[^\/\n]+/ '//';
+Code: '`' text=/[^`\n]+/ '`';
+Quote:  '"' text=/[^"\n]+/ '"';
+Uppercase: '^' text=/[A-Za-z0-9 ]+/ '^';
+Formula: '$' formula=/[^\$\n]+/ '$';
+Shadow: '+' text=/[^\+\n]+/ '+';
+Subscript: '|' text=/[^\|\n]+/ '|';

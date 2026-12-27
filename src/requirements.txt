@@ -1,0 +1,42 @@
+# Core dependencies for Social Media Content Moderator
+# Python 3.8+ required
+
+# ============================================================
+# FORMAL LANGUAGE THEORY LIBRARIES
+# ============================================================
+pyformlang>=1.0.4          # Finite automata, FST, regular expressions, CFG
+textx>=3.1.1               # Context-free grammar DSL framework
+
+# ============================================================
+# TEXT PROCESSING
+# ============================================================
+regex>=2023.8.8            # Enhanced regex support beyond standard re module
+
+# ============================================================
+# WEB INTERFACE
+# ============================================================
+streamlit>=1.28.0          # Interactive web app framework
+
+# ============================================================
+# EMOJI PROCESSING
+# ============================================================
+emoji>=2.8.0               # Emoji detection, conversion, and processing
+
+# ============================================================
+# TESTING FRAMEWORK
+# ============================================================
+pytest>=7.4.0              # Unit testing framework
+pytest-cov>=4.1.0          # Code coverage reporting for tests
+pytest-watch>=4.2.0        # Auto-run tests on file changes (optional)
+
+# ============================================================
+# DEVELOPMENT & CODE QUALITY
+# ============================================================
+black>=23.7.0              # Opinionated code formatter (PEP 8)
+flake8>=6.0.0              # Style guide enforcement and linting
+isort>=5.12.0              # Import statement organizer
+
+# ============================================================
+# DOCUMENTATION
+# ============================================================
+markdown>=3.4.4            # Markdown processing for documentation
