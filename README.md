@@ -8,13 +8,6 @@ Automated content moderation system using Formal Language Theory (DFA, FST, CFG,
 - **Anderson Olave** - [@OI22A](https://github.com/OI22A)
 - **Santiago Gómez** - [@SantiagoGomez719](https://github.com/SantiagoGomez719)
 
-## Course Information
-
-- **Course**: Discrete Structures III
-- **Institution**: ICESI University
-- **Semester**: 4th Semester
-- **Project Deadline**: September 26th, 2024
-
 ## Project Overview
 
 This project implements a complete content moderation pipeline for social media posts using formal language theory. The system processes text through multiple stages: preprocessing with regular expressions, classification with deterministic finite automata, transformation with finite state transducers, and validation with context-free grammars.
@@ -210,10 +203,6 @@ social-content-moderator/
 - `streamlit`: Web interface
 - `emoji`: Emoji processing
 - `pytest`: Testing framework
-
-## License
-
-This project is developed for academic purposes as part of the Discrete Structures III course at ICESI University.
 
 ## Contact
 
