@@ -1,12 +1,6 @@
-# Social Media Content Moderator 🛡️
+# Social Media Content Moderator
 
 Automated content moderation system using Formal Language Theory (DFA, FST, CFG, Regex).
-
-## Team Members
-
-- **Juan José Gordillo** - [@juanjgc0609](https://github.com/juanjgc0609)
-- **Anderson Olave** - [@OI22A](https://github.com/OI22A)
-- **Santiago Gómez** - [@SantiagoGomez719](https://github.com/SantiagoGomez719)
 
 ## Project Overview
 
@@ -204,6 +198,8 @@ social-content-moderator/
 - `emoji`: Emoji processing
 - `pytest`: Testing framework
 
-## Contact
+## Authors
 
-For questions or issues, please contact any of the team members listed above.
+- **Juan José Gordillo** - [@juanjgc0609](https://github.com/juanjgc0609)
+- **Anderson Olave** - [@OI22A](https://github.com/OI22A)
+- **Santiago Gómez** - [@SantiagoGomez719](https://github.com/SantiagoGomez719)
